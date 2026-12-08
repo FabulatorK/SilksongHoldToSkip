@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+
+# Built Thunderstore packages; their source files are in thunderstore/
+releases/
+
+# The drawing file of the icon; the package uses icon.png
+icon.sai2
+
+# Working notes: test lists, hand-over notes, research tools
+notes/
+
+# The settings of one machine
+local.props
+*.user
+.vs/
