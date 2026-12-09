@@ -1,5 +1,6 @@
 # Makes the Thunderstore package of the version in thunderstore\manifest.json: releases\<name>-<version>.zip.
 # The package takes manifest.json and icon.png from thunderstore\, and README.md, CHANGELOG.md and LICENSE from the root.
+# The DLL goes in plugins\, as in the Stitchwork package.
 # Run it with Windows PowerShell 5.1 or later. The current folder does not matter.
 $ErrorActionPreference = 'Stop'
 
@@ -45,11 +46,16 @@ foreach ($file in 'manifest.json', 'icon.png') {
 foreach ($file in 'README.md', 'CHANGELOG.md', 'LICENSE') {
     Copy-Item (Join-Path $root $file) $stage
 }
-Copy-Item (Join-Path $root 'bin\Release\netstandard2.1\SilksongHoldToSkip.dll') $stage
+$plugins = New-Item -ItemType Directory -Force (Join-Path $stage 'plugins')
+Copy-Item (Join-Path $root 'bin\Release\netstandard2.1\SilksongHoldToSkip.dll') $plugins
 
-# Each file is at the root of the archive. Thunderstore reads manifest.json, icon.png and README.md there.
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+# Thunderstore reads manifest.json, icon.png and README.md at the root of the archive, and shows CHANGELOG.md
+# on the package page only under that name. Thunderstore takes a .zip only: keep -tzip.
+# Use 7-Zip, not Compress-Archive: Windows PowerShell 5.1 writes plugins\ with a backslash, which is not a folder
+# in a zip file.
+& 'C:\Program Files\7-Zip\7z.exe' a -tzip $zip (Join-Path $stage '*') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw '7-Zip failed.' }
 
-$hash = (Get-FileHash (Join-Path $stage 'SilksongHoldToSkip.dll')).Hash
+$hash = (Get-FileHash (Join-Path $plugins 'SilksongHoldToSkip.dll')).Hash
 Write-Host "Package: $zip"
 Write-Host "DLL SHA-256: $hash"

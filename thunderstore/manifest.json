@@ -1,8 +1,8 @@
 {
     "name": "Hold_to_Skip",
     "version_number": "1.0.0",
-    "website_url": "",
-    "description": "Skip cutscenes with one hold input and a progress bar, including normally unskippable videos and the credit sequences.",
+    "website_url": "https://github.com/FabulatorK/SilksongHoldToSkip",
+    "description": "Skip cutscenes with one hold input and a progress bar, including normally unskippable videos and the end credits.",
     "dependencies": [
         "silksong_modding-BepInExPack_Silksong-1.0.3"
     ]
