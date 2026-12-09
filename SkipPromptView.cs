@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using TeamCherry.Localization;
@@ -13,7 +14,13 @@ namespace SilksongHoldToSkip
     /// </summary>
     internal static class SkipPromptView
     {
-        private const string EnglishText = "Hold any button to skip"; // Not the power button!
+        // The prompt line for each language of the game. More to come after consultation.
+        private static readonly Dictionary<LanguageCode, string> HoldTexts = new Dictionary<LanguageCode, string>
+        {
+            { LanguageCode.EN, "Hold any button to skip" }, // Not the power button!
+            { LanguageCode.ZH, "按住任意按键跳过" },
+        };
+
         private const float BarHeight = 3f;
         private const float BarGap = 5f;
         private const float TrackAlpha = 0.25f;
@@ -195,10 +202,10 @@ namespace SilksongHoldToSkip
 
             if (!string.IsNullOrWhiteSpace(custom))
                 _wanted = custom.Trim();
-            else if (language == LanguageCode.EN)
-                _wanted = EnglishText;
+            else if (HoldTexts.TryGetValue(language, out string text))
+                _wanted = text;
             else if (Language.Has("BUTTON_DESC_HOLD", "Prompts") && Language.Has("TEXT_SKIP_PROMPT", "MainMenu"))
-                // The game has no hold line for this prompt. Its word for "Hold" goes before its own prompt line.
+                // A language without a line: the game's word for "Hold" goes before its own prompt line.
                 _wanted = Language.Get("BUTTON_DESC_HOLD", "Prompts") + ": " + Language.Get("TEXT_SKIP_PROMPT", "MainMenu");
             else
                 _wanted = null;

@@ -46,8 +46,7 @@ namespace SilksongHoldToSkip
             HoldSeconds = Config.Bind("Hold", "HoldSeconds", 1f,
                 new ConfigDescription("The length of the hold, in seconds.", new AcceptableValueRange<float>(0.3f, 3f)));
             PromptText = Config.Bind("Hold", "PromptText", "",
-                "The text of the hold prompt. Empty: \"Hold any button to skip\" in English; in each other language, "
-                + "the game's word for \"Hold\" before the game's own prompt line.");
+                "The text of the hold prompt. Planned support for all the game's languages. If empty, the game's own prompt is used.");
             PromptInsteadOfForcedInstantSkip = Config.Bind("Compatibility", "PromptInsteadOfForcedInstantSkip", true,
                 "When another mod changes a skip mode to instant skip (QoL does, with its setting Skip Cutscenes), "
                 + "the skip prompt shows in its place. An instant skip that the game itself asks for does not change.");
