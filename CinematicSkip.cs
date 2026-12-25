@@ -32,6 +32,7 @@ namespace SilksongHoldToSkip
             new RoomVideo { Scene = "Belltown_Room_Spare" },
             new RoomVideo { Scene = "Bone_East_Umbrella" },
             new RoomVideo { Scene = "Room_Pinstress" },
+            new RoomVideo { Scene = "Bay_Fort_12" },
             // The room's FSM has its own transition for a skip.
             new RoomVideo { Scene = "Room_Diving_Bell" },
             new RoomVideo { Scene = "Last_Dive", EndTimeVariable = "End Time" },
@@ -43,6 +44,8 @@ namespace SilksongHoldToSkip
         private const float SkipFadeSeconds = 0.3f;
 
         internal static bool Ready;
+
+        internal static string RoomNames => string.Join(", ", Array.ConvertAll(RoomVideos, r => r.Scene));
 
         /// <summary>True from the start of the armed video to its end, while its player is alive.</summary>
         internal static bool Live => _live && _player != null;
@@ -84,14 +87,7 @@ namespace SilksongHoldToSkip
         private static RoomVideo FindRoom(string scene)
         {
             RoomVideo room = Array.Find(RoomVideos, r => string.Equals(r.Scene, scene, StringComparison.OrdinalIgnoreCase));
-            if (room == null)
-                return null;
-            foreach (string name in Plugin.SkipRoomVideos.Value.Split(','))
-            {
-                if (string.Equals(name.Trim(), scene, StringComparison.OrdinalIgnoreCase))
-                    return room;
-            }
-            return null;
+            return room == null || Plugin.SceneList(Plugin.KeepRoomVideos.Value).Contains(scene) ? null : room;
         }
 
         internal static void BeforeTriggerStartVideo(CinematicPlayer __instance)

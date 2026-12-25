@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
@@ -13,7 +15,7 @@ namespace SilksongHoldToSkip
     {
         public const string Guid = "Fabulator_K.SilksongHoldToSkip";
         public const string Name = "Hold to Skip";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         // QoL's prefixes change the skip mode. The prefixes here that must see its result run after it.
         private const string QolHarmonyId = "io.github.vitaxses.qol";
@@ -21,7 +23,7 @@ namespace SilksongHoldToSkip
         internal static Plugin Instance;
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> SkipEndingSequences;
-        internal static ConfigEntry<string> SkipRoomVideos;
+        internal static ConfigEntry<string> KeepRoomVideos;
         internal static ConfigEntry<bool> HoldToSkip;
         internal static ConfigEntry<float> HoldSeconds;
         internal static ConfigEntry<string> PromptText;
@@ -34,22 +36,18 @@ namespace SilksongHoldToSkip
             Instance = this;
             Log = Logger;
             SkipEndingSequences = Config.Bind("Skips", "EndingSequences", true,
-                "The ending sequences show the skip prompt of the game: the ending videos (Cinematic_Ending_A to "
-                + "Cinematic_Ending_E), the Mr Mushroom video after ending E, and the end credits.");
-            SkipRoomVideos = Config.Bind("Skips", "RoomVideos",
-                "Belltown_Room_doctor, Belltown_Room_Spare, Bone_East_Umbrella, Room_Pinstress, Room_Diving_Bell, Last_Dive",
-                "The scenes whose room video shows the skip prompt of the game. Remove a name to keep that video as it "
-                + "is in the game. Only the six names of the default have an effect.");
+                "Make the ending videos, the Mr Mushroom video and the end credits skippable.");
+            KeepRoomVideos = BindKeepRoomVideos(Config);
             HoldToSkip = Config.Bind("Hold", "HoldToSkip", true,
-                "Each cutscene with a skip prompt skips after a hold of one key or button. With false, the game's two "
-                + "presses skip it.");
+                "Hold to skip. Turn off to get the game's skip prompt back.");
             HoldSeconds = Config.Bind("Hold", "HoldSeconds", 1f,
-                new ConfigDescription("The length of the hold, in seconds.", new AcceptableValueRange<float>(0.3f, 3f)));
+                new ConfigDescription("How long to hold, in seconds.", new AcceptableValueRange<float>(0.3f, 3f)));
             PromptText = Config.Bind("Hold", "PromptText", "",
-                "The text of the hold prompt. Planned support for all the game's languages. If empty, the game's own prompt is used.");
+                "Your own prompt text, it overrides default strings for all languages. Leave empty for the mod's prompt in your game's "
+                + "language.");
             PromptInsteadOfForcedInstantSkip = Config.Bind("Compatibility", "PromptInsteadOfForcedInstantSkip", true,
-                "When another mod changes a skip mode to instant skip (QoL does, with its setting Skip Cutscenes), "
-                + "the skip prompt shows in its place. An instant skip that the game itself asks for does not change.");
+                "When another mod forces an instant skip (QoL's Skip Cutscenes does), show the hold prompt instead. "
+                + "The game's own instant skips are left alone.");
 
             _harmony = new Harmony(Guid);
 
@@ -72,6 +70,30 @@ namespace SilksongHoldToSkip
 
             Log.LogInfo($"[Plugin] {Name} {Version}: ending and room videos {OnOff(CinematicSkip.Ready)}, end credits {OnOff(CreditsSkip.Ready)}, "
                 + $"hold to skip {OnOff(HoldSkip.Ready)}.");
+        }
+
+        // In consideration of future versions, do not go back to a list of the rooms that are on: a saved list hides each room that a later version adds.
+        internal static ConfigEntry<string> BindKeepRoomVideos(ConfigFile config)
+        {
+            // The setting of an earlier version was such a list. Take over the names that the player removed from it.
+            const string earlier = "Belltown_Room_doctor, Belltown_Room_Spare, Bone_East_Umbrella, Room_Pinstress, Room_Diving_Bell, Last_Dive";
+            ConfigEntry<string> old = config.Bind("Skips", "RoomVideos", earlier);
+            HashSet<string> on = SceneList(old.Value);
+            string removed = string.Join(", ", SceneList(earlier).Where(n => !on.Contains(n)));
+            config.Remove(old.Definition);
+
+            ConfigEntry<string> keep = config.Bind("Skips", "KeepRoomVideos", "",
+                "Room videos to keep unskippable, separated by commas. Leave empty to skip them all. Names: "
+                + CinematicSkip.RoomNames + ".");
+            if (removed.Length > 0)
+                keep.Value = removed;
+            return keep;
+        }
+
+        internal static HashSet<string> SceneList(string names)
+        {
+            return new HashSet<string>(names.Split(',').Select(n => n.Trim()).Where(n => n.Length > 0),
+                StringComparer.OrdinalIgnoreCase);
         }
 
         private void LateUpdate()

@@ -1,22 +1,21 @@
 # Hold to Skip
 
-A simple cutscene skip utility mod for Hollow Knight: Silksong.
-Skip a cutscene by holding any button, and the same prompt applies to other long sequences that the vanilla game never lets you skip.
-Required held input duration is configurable via the config file as detailed in the Settings section of this page.
+Hold any button to skip a cutscene in Hollow Knight: Silksong.
+It also works on the long videos and credits the game never lets you skip.
 
-[QoL mod by Vitaxses](https://thunderstore.io/c/hollow-knight-silksong/p/Vitaxses/QoL/) already covers cutscene skipping with any single button press. This mod offers an alternative that requires a committed action instead, making accidental skips less likely.
+The [QoL mod by Vitaxses](https://thunderstore.io/c/hollow-knight-silksong/p/Vitaxses/QoL/) skips cutscenes on a single press. This mod asks for a hold instead, so you won't skip one by accident.
 
-1. Press any key or button during a cutscene. A "Hold any button to skip" text prompt appears (in place of the original prompt if there is one) and a thin progress bar under it.
-2. Keep holding and the progress bar fills, skipping the cutscene once complete.
-3. Let go early before the bar is filled to cancel a skip.
+1. Press any key or button during a cutscene. "Hold any button to skip" shows up, with a thin bar under it.
+2. Keep holding. When the progress bar fills, the cutscene skips.
+3. Changed your mind? Let go before the bar fills fully.
 
-The hold works with both keyboard and controller, and the mod has none of its own keybindings.
-Holding a button before a cutscene starts is ignored.
+Keyboard and controller should both work, and there are no keybinds to set up.
+A button you were already holding when the cutscene started doesn't count.
 
 ## What becomes skippable
 
-Ending videos, all versions of the end credits, and six in-room cutscene videos.
-A skip ends each of them the same way as a full watch.
+The ending videos, the end credits, and seven in-room videos.
+A skip leaves the game exactly where a full watch would.
 
 <details>
 <summary>(SPOILERS) The full list of skippable items</summary>
@@ -29,14 +28,16 @@ A skip ends each of them the same way as a full watch.
 - The Farsight installation in the Bellhart house.
 - The first descent of the diving bell.
 - The close-up video segment during the Last Dive sequence.
+- Meego deciphering the Lodestone in Scourer's Fort (Sea of Sorrow).
 
 </details>
 
 ## Settings
 
-Edit `BepInEx/config/Fabulator_K.SilksongHoldToSkip.cfg` (generated after the first run). Each setting is documented in the file.
+Hold length and the rest live in `BepInEx/config/Fabulator_K.SilksongHoldToSkip.cfg`.
+The file shows up after the first run and explains each setting.
 
 ## Notes
 
-- Built and tested on game version 1.0.30000. A day-one patch is planned for the Sea of Sorrow update, should things break. Fingers crossed.
-- With `Skip Cutscenes` on in the [QoL mod by Vitaxses](https://thunderstore.io/c/hollow-knight-silksong/p/Vitaxses/QoL/), the hold prompt should show in place of QoL's instant skip. Some coverage gaps might not be fully filled.
+- Up to date with Sea of Sorrow (game version 1.1.33502).
+- Running the [QoL mod by Vitaxses](https://thunderstore.io/c/hollow-knight-silksong/p/Vitaxses/QoL/) with `Skip Cutscenes` on? You should get the hold prompt instead of its instant skip. Not every case is covered, report coverage gaps if you find one.
