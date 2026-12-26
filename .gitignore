@@ -8,10 +8,10 @@ releases/
 # The drawing file of the icon; the package uses icon.png
 icon.sai2
 
-# Working notes: test lists, hand-over notes, research tools
+# Working notes: testing lists and such
 notes/
 
-# The settings of one machine
+# The settings for deploying after building locally
 local.props
 *.user
 .vs/
